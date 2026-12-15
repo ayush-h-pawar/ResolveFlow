@@ -1,0 +1,8 @@
+desk.*
+*.class
+build/
+open.txt
+closed.txt
+__pycache__/
+screens/
+

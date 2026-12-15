@@ -1,0 +1,25 @@
+name: Java service tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: javac -encoding UTF-8 -d build ResolveFlow.java DeskTest.java
+      - run: java DeskTest
+        working-directory: build
+      - name: Check HTTP entry points
+        run: |
+          java -cp build ResolveFlow &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:8787/ -o /tmp/front.html
+          grep -q 'ResolveFlow' /tmp/front.html
+          curl -fsS -H 'X-Desk: 1' -d op=view http://127.0.0.1:8787/api
+
